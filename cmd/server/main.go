@@ -71,7 +71,11 @@ func main() {
 	jwtService := jwt.NewJWTService(cfg.JWTSecret, 24*time.Hour)
 
 	// Initialize Services, Repositories & Usecases
-	emailService := email.NewResendEmailService(cfg.ResendAPIKey, cfg.ResendFromEmail, cfg.AppURL)
+	emailService, err := email.NewResendEmailServiceWithEndpoint(cfg.ResendAPIKey, cfg.ResendFromEmail, cfg.AppURL, cfg.ResendBaseURL)
+	if err != nil {
+		slog.Error("Invalid email endpoint configuration")
+		os.Exit(1)
+	}
 
 	userRepo := repository.NewUserRepository(db)
 	tenantRepo := repository.NewTenantRepository(db)
