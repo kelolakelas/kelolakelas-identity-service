@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/kelolakelas/kelolakelas-identity-service/internal/config"
 	"github.com/resend/resend-go/v2"
 )
 
@@ -23,6 +24,16 @@ type ResendEmailService struct {
 }
 
 func NewResendEmailService(apiKey, fromEmail, appURL string) EmailService {
+	// Compatibility constructor retains the production endpoint.
+	service, _ := NewResendEmailServiceWithEndpoint(apiKey, fromEmail, appURL, "")
+	return service
+}
+
+func NewResendEmailServiceWithEndpoint(apiKey, fromEmail, appURL, endpoint string) (EmailService, error) {
+	base, err := config.ResendBaseURL(endpoint)
+	if err != nil {
+		return nil, err
+	}
 	if apiKey == "" {
 		apiKey = os.Getenv("RESEND_API_KEY")
 	}
@@ -36,12 +47,13 @@ func NewResendEmailService(apiKey, fromEmail, appURL string) EmailService {
 	// resend.NewClient uses an http.Client without a timeout, which would let a
 	// stalled Resend call hold the invitation request open indefinitely. The
 	// custom client bounds every delivery attempt (KEL-36).
-	client := resend.NewCustomClient(&http.Client{Timeout: resendRequestTimeout}, apiKey)
+	client := resend.NewCustomClient(&http.Client{Timeout: resendRequestTimeout, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}, apiKey)
+	client.BaseURL, _ = url.Parse(base)
 	return &ResendEmailService{
 		client:    client,
 		fromEmail: fromEmail,
 		appURL:    strings.TrimRight(appURL, "/"),
-	}
+	}, nil
 }
 
 func (s *ResendEmailService) SendPasswordResetEmail(toEmail, token string) error {

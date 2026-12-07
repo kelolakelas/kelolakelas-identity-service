@@ -32,6 +32,7 @@ type Config struct {
 	PlatformFactorKey          string `mapstructure:"PLATFORM_FACTOR_KEY"`
 	Port                       string `mapstructure:"PORT"`
 	AppURL                     string `mapstructure:"APP_URL"`
+	ResendBaseURL              string `mapstructure:"RESEND_BASE_URL"`
 	ResendAPIKey               string `mapstructure:"RESEND_API_KEY"`
 	ResendFromEmail            string `mapstructure:"RESEND_FROM_EMAIL"`
 	PasswordResetTTLMinutes    int    `mapstructure:"PASSWORD_RESET_TTL_MINUTES"`
@@ -99,7 +100,7 @@ func LoadConfig() (Config, error) {
 	for _, key := range []string{
 		"DATABASE_URL", "DB_HOST", "DB_PORT", "DB_SSLMODE", "DB_CHANNEL_BINDING", "DB_USER", "DB_PASSWORD", "DB_NAME",
 		"REDIS_HOST", "REDIS_PORT", "REDIS_USERNAME", "REDIS_PASSWORD", "REDIS_TLS", "REDIS_DB", "JWT_SECRET", "PLATFORM_FACTOR_KEY", "PORT", "APP_URL",
-		"RESEND_API_KEY", "RESEND_FROM_EMAIL", "PASSWORD_RESET_TTL_MINUTES", "LOGIN_FAILURE_THRESHOLD", "LOGIN_LOCKOUT_MINUTES", "GOOGLE_MAPS_API_KEY", "GOOGLE_MAPS_GEOCODING_ENABLED", "GOOGLE_MAPS_TIMEOUT_SECONDS",
+		"RESEND_BASE_URL", "RESEND_API_KEY", "RESEND_FROM_EMAIL", "PASSWORD_RESET_TTL_MINUTES", "LOGIN_FAILURE_THRESHOLD", "LOGIN_LOCKOUT_MINUTES", "GOOGLE_MAPS_API_KEY", "GOOGLE_MAPS_GEOCODING_ENABLED", "GOOGLE_MAPS_TIMEOUT_SECONDS",
 		"PERMISSION_REQUIRE_TENANT_ID",
 		"SERVER_READ_HEADER_TIMEOUT_SECONDS", "SERVER_READ_TIMEOUT_SECONDS", "SERVER_WRITE_TIMEOUT_SECONDS",
 		"SERVER_IDLE_TIMEOUT_SECONDS", "SERVER_SHUTDOWN_TIMEOUT_SECONDS",
@@ -202,6 +203,10 @@ func LoadConfig() (Config, error) {
 		return Config{}, err
 	}
 
+	config.ResendBaseURL, err = ResendBaseURL(config.ResendBaseURL)
+	if err != nil {
+		return Config{}, err
+	}
 	return config, nil
 }
 
